@@ -8,6 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -175,12 +176,43 @@ public class SalesView {
         subtotalColumn.setCellValueFactory(
                 new PropertyValueFactory<>("subtotal")
         );
+        TableColumn<CartItem, Void> actionColumn =
+                new TableColumn<>("Action");
+        actionColumn.setCellFactory(column -> {
+            return new TableCell<CartItem, Void>() {
+                private final Button removeButton =
+                        new Button("Remove");
+                {
+                    removeButton.setOnAction(event -> {
+                        CartItem item =
+                                getTableRow().getItem();
+                        if (item != null) {
+                            getTableView()
+                                    .getItems()
+                                    .remove(item);
+                        }
+                    });
+                }
+                @Override
+                protected void updateItem(
+                        Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setGraphic(null);
+                    } else {
+                        setGraphic(removeButton);
+                    }
+                }
+            };
+        });
+        actionColumn.setPrefWidth(110);
 
         cartTable.getColumns().addAll(
                 cartNameColumn,
                 cartQuantityColumn,
                 cartPriceColumn,
-                subtotalColumn
+                subtotalColumn,
+                actionColumn
         );
 
         cartNameColumn.setPrefWidth(180);

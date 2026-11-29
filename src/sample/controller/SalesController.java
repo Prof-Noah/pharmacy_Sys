@@ -38,6 +38,12 @@ public class SalesController {
         view.getCartTable()
                 .setItems(cartItems);
 
+        cartItems.addListener(
+                (javafx.collections.ListChangeListener<CartItem>)
+                        change ->
+                                updateTotal()
+        );
+
         setupSearch();
 
         setupMedicineSelection();

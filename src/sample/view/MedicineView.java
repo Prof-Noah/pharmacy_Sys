@@ -55,7 +55,7 @@ public class MedicineView {
     
     private Button homeButton;
     private Button medicinesButton;
-    private Label totalMedicinesvalue;
+    private Label totalMedicinesValue;
     private Label availableMedicinesValue;
     private Label outOfStockValue;
 
@@ -88,7 +88,7 @@ public class MedicineView {
 
     private HBox createHeader() {
 
-        Label logo =
+        pharmacyNameLabel =
                 new Label("FCI PHARMA CARE");
 
         Label subtitle =
@@ -98,12 +98,12 @@ public class MedicineView {
                 new VBox(3);
 
         branding.getChildren().addAll(
-                logo,
+                pharmacyNameLabel,
                 subtitle
         );
 
-        Label user =
-                new Label("Mohammed  ● Online");
+        userLabel =
+                new Label("User  ● Online");
 
         HBox header =
                 new HBox();
@@ -125,7 +125,7 @@ public class MedicineView {
 
         header.getChildren().addAll(
                 branding,
-                user
+                userLabel
         );
 
         HBox.setHgrow(
@@ -164,10 +164,10 @@ public class MedicineView {
         medicinesButton =
                 createMenuButton("💊  Medicines");
 
-        Button salesButton =
+        salesButton =
                 createMenuButton("🛒  Sales");
 
-        Button reportsButton =
+        reportsButton =
                 createMenuButton("📊  Reports");
 
         // -------------------------
@@ -187,7 +187,7 @@ public class MedicineView {
         editButton =
                 createMenuButton("✏  Edit Medicine");
 
-        Button settingsButton =
+        settingsButton =
                 createMenuButton("⚙  Settings");
 
         // -------------------------
@@ -206,7 +206,7 @@ public class MedicineView {
         // Logout
         // -------------------------
 
-        Button logoutButton =
+        logoutButton =
                 createMenuButton("🚪  Logout");
 
         // -------------------------
@@ -291,58 +291,12 @@ public class MedicineView {
                 description
         );
 
-        // -------------------------
-        // Search
-        // -------------------------
-
-        //HBox searchSection =
-                createSearchSection();
-
-        // -------------------------
-        // Statistics
-        // -------------------------
-
         HBox statistics =
                 createStatistics();
 
-        // -------------------------
-        // Table Title
-        // -------------------------
-
-        Label tableTitle =
-                new Label("Available Medicines");
-
-        // -------------------------
-        // Medicine Table
-        // -------------------------
-
-        TableView<Medicine> table =
-                createMedicineTable();
-
-        // -------------------------
-        // Add Components
-        // -------------------------
-
         content.getChildren().addAll(
-
                 titleSection,
-
-                //searchSection,
-
                 statistics
-
-                //tableTitle,
-
-                //table
-        );
-
-        // -------------------------
-        // Table takes remaining space
-        // -------------------------
-
-        VBox.setVgrow(
-                table,
-                Priority.ALWAYS
         );
 
         return content;
@@ -455,13 +409,13 @@ public class MedicineView {
 
         HBox cards =
                 new HBox(15);
-        totalMedicinesvalue = new Label("0");
+        totalMedicinesValue = new Label("0");
         availableMedicinesValue = new Label("0");
         outOfStockValue = new Label("0");
         VBox totalCard =
                 createCard(
                         "Total Medicines",
-                        totalMedicinesvalue
+                        totalMedicinesValue
                 );
 
         VBox availableCard =
@@ -603,7 +557,7 @@ public class MedicineView {
                                                 "● Out of Stock"
                                         );
 
-                                    } else if (quantity <= 10) {
+                                    } else if (quantity <= lowStockThreshold) {
 
                                         setText(
                                                 "● Low Stock"
@@ -706,28 +660,65 @@ public class MedicineView {
         return addButton;
     }
 
+    public Button getLogoutButton() {
+
+        return logoutButton;
+    }
+
+    public Button getSettingsButton() {
+
+        return settingsButton;
+    }
+
+    public void setAccountDetails(
+            String pharmacyName,
+            String username,
+            int lowStockThreshold
+    ) {
+
+        pharmacyNameLabel.setText(pharmacyName);
+        userLabel.setText(username + "  ● Online");
+        this.lowStockThreshold = lowStockThreshold;
+        medicineTable.refresh();
+    }
+
+    public Button getSalesButton() {
+
+        return salesButton;
+    }
+
     public Button getHomeButton() {
+
         return homeButton;
     }
 
     public void showHome() {
+
         root.setCenter(mainContent);
     }
 
     public void updateStatistics(
             int total,
             int available,
-            int outOfStock) {
-        totalMedicinesvalue.setText(String.valueOf(total));
+            int outOfStock
+    ) {
+
+        totalMedicinesValue.setText(String.valueOf(total));
         availableMedicinesValue.setText(String.valueOf(available));
         outOfStockValue.setText(String.valueOf(outOfStock));
     }
 
     public Button getMedicinesButton() {
+
         return medicinesButton;
     }
 
     public void showMedicines() {
+
         root.setCenter(medicinesContent);
+    }
+
+    public Button getReportsButton() {
+        return reportsButton;
     }
 }

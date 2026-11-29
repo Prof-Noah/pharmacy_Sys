@@ -2,6 +2,7 @@ package sample.controller;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCode;
@@ -11,6 +12,7 @@ import sample.service.MedicineService;
 import sample.view.AddMedicineView;
 import sample.view.EditMedicineView;
 import sample.view.MedicineView;
+import sample.view.ReportsView;
 
 public class MedicineController {
 
@@ -20,6 +22,10 @@ public class MedicineController {
     private Runnable onSettings;
     private final ObservableList<Medicine>
             allMedicines;
+
+    private Runnable onLogout;
+
+    private Runnable onSettings;
 
     public MedicineController() {
 
@@ -34,14 +40,15 @@ public class MedicineController {
                         service.loadMedicines()
                 );
         allMedicines.addListener(
-                (javafx.collections.ListChangeListener)
-                change ->
-                updateStatistics());
+                (ListChangeListener<Medicine>) change -> updateStatistics()
+        );
 
         view.getMedicineTable()
                 .setItems(allMedicines);
         updateStatistics();
         setupSearch();
+
+        setupSearchShortcuts();
 
         setupAddButton();
 
@@ -58,6 +65,8 @@ public class MedicineController {
         setupHomeButton();
 
         setupMedicinesButton();
+
+        setupReportsButton();
     }
 
 
@@ -65,6 +74,23 @@ public class MedicineController {
     // =========================================================
     // SEARCH
     // =========================================================
+
+    private void setupSearchShortcuts() {
+
+        view.getSearchField()
+                .setOnKeyPressed(event -> {
+                    if (event.getCode() == KeyCode.ESCAPE) {
+                        view.getSearchField().clear();
+                    }
+                });
+
+        view.getSearchField()
+                .setOnMouseClicked(event -> {
+                    if (event.getClickCount() == 2) {
+                        view.getSearchField().clear();
+                    }
+                });
+    }
 
     private void setupSearch() {
 
@@ -82,30 +108,36 @@ public class MedicineController {
                 );
     }
 
-    private void updateStatistics(){
+    private void updateStatistics() {
+
         int total = allMedicines.size();
         int available = 0;
         int outOfStock = 0;
-        for (Medicine medicine:allMedicines){
-            if (medicine.getQuantity()>0){
+
+        for (Medicine medicine : allMedicines) {
+            if (medicine.getQuantity() > 0) {
                 available++;
-            }else {
+            } else {
                 outOfStock++;
             }
-        } view.updateStatistics(
-                total,available,outOfStock
-        );
+        }
+
+        view.updateStatistics(total, available, outOfStock);
     }
+
     private void setupHomeButton() {
-        view.getHomeButton().setOnAction(event->{
-            updateStatistics();
-            view.showHome();
-        });
+
+        view.getHomeButton()
+                .setOnAction(event -> {
+                    updateStatistics();
+                    view.showHome();
+                });
     }
+
     private void setupMedicinesButton() {
-        view.getMedicinesButton().setOnAction(event -> {
-            view.showMedicines();
-        });
+
+        view.getMedicinesButton()
+                .setOnAction(event -> view.showMedicines());
     }
 
     private void filterMedicines(
@@ -555,6 +587,40 @@ public class MedicineController {
                     "Price must be a number and quantity must be an integer."
             );
         }
+    }
+
+    // Reports
+    private void setupReportsButton() {
+        view.getReportsButton()
+                .setOnAction(event -> {
+
+                    openReports();
+                });
+    }
+    private void openReports() {
+        ReportsView reportsView = new ReportsView();
+        // Display current data
+        reportsView.updateReport(allMedicines);
+        // Listen for changes in medicines
+        ListChangeListener<Medicine> listener = change -> {
+            reportsView.updateReport(allMedicines);
+            System.out.println("Reports Updated Successfully!");
+        };
+        allMedicines.addListener(listener);
+        // Create Reports Window
+        Stage reportsStage = new Stage();
+        Scene scene = new Scene(
+                reportsView.getRoot(),
+                1200,
+                800
+        );
+        reportsStage.setTitle("Pharmacy Reports");
+        reportsStage.setScene(scene);
+        // Remove listener when window closes
+        reportsStage.setOnHidden(event -> {
+            allMedicines.removeListener(listener);
+        });
+        reportsStage.show();
     }
 
     // =========================================================

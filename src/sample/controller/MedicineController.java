@@ -5,6 +5,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.stage.Stage; // Required to create the reports window below.
 import javafx.scene.input.KeyCode;
 import javafx.collections.ListChangeListener;
 import sample.model.Medicine;
@@ -18,14 +19,11 @@ public class MedicineController {
 
     private final MedicineView view;
     private final MedicineService service;
+    // Keep a single callback field for each action to avoid duplicate declarations.
     private Runnable onLogout;
     private Runnable onSettings;
     private final ObservableList<Medicine>
             allMedicines;
-
-    private Runnable onLogout;
-
-    private Runnable onSettings;
 
     public MedicineController() {
 
@@ -389,8 +387,7 @@ public class MedicineController {
         alert.setContentText("Are you sure you want to delete this medicine ?");
 
         alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) ;
-            {
+            if (response == ButtonType.OK) { // Delete only after the user confirms.
                 service.deleteMedicine(seletedMedicine);
                 allMedicines.remove(seletedMedicine);
                // view.getMedicineTable().setItems(allMedicines);
@@ -654,3 +651,4 @@ public class MedicineController {
         return view;
     }
 }
+

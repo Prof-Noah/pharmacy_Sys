@@ -308,7 +308,7 @@ public class SalesController {
                 });
     }
 
-    private void checkout() {
+    private synchronized void checkout() {
 
         if (cartItems.isEmpty()) {
 

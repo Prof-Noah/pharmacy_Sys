@@ -446,7 +446,7 @@ public class MedicineController {
                 });
     }
     
-    private void editSelectedMedicine() {
+    private  void editSelectedMedicine() {
 
         Medicine selectedMedicine =
                 view.getMedicineTable()
@@ -651,4 +651,3 @@ public class MedicineController {
         return view;
     }
 }
-

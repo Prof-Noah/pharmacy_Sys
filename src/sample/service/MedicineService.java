@@ -1,3 +1,4 @@
+
 package sample.service;
 
 import sample.model.Medicine;
@@ -15,52 +16,58 @@ public class MedicineService {
     private final String filePath =
             "Data/medicines.txt";
 
+    // Shared lock to protect file operations between all threads.
+    private static final Object fileLock = new Object();
+
     // =========================================================
     // LOAD MEDICINES
     // =========================================================
 
     public List<Medicine> loadMedicines() {
 
-        List<Medicine> medicines =
-                new ArrayList<>();
+        synchronized (fileLock) { // Lock the file while reading data.
 
-        try (BufferedReader reader =
-                     new BufferedReader(
-                             new FileReader(filePath)
-                     )) {
+            List<Medicine> medicines =
+                    new ArrayList<>();
 
-            String line;
+            try (BufferedReader reader =
+                         new BufferedReader(
+                                 new FileReader(filePath)
+                         )) {
 
-            while ((line = reader.readLine()) != null) {
+                String line;
 
-                String[] parts =
-                        line.split(",");
+                while ((line = reader.readLine()) != null) {
 
-                String name =
-                        parts[0];
+                    String[] parts =
+                            line.split(",");
 
-                double price =
-                        Double.parseDouble(parts[1]);
+                    String name =
+                            parts[0];
 
-                int quantity =
-                        Integer.parseInt(parts[2]);
+                    double price =
+                            Double.parseDouble(parts[1]);
 
-                Medicine medicine =
-                        new Medicine(
-                                name,
-                                price,
-                                quantity
-                        );
+                    int quantity =
+                            Integer.parseInt(parts[2]);
 
-                medicines.add(medicine);
+                    Medicine medicine =
+                            new Medicine(
+                                    name,
+                                    price,
+                                    quantity
+                            );
+
+                    medicines.add(medicine);
+                }
+
+            } catch (IOException e) {
+
+                e.printStackTrace();
             }
 
-        } catch (IOException e) {
-
-            e.printStackTrace();
+            return medicines;
         }
-
-        return medicines;
     }
 
     // =========================================================
@@ -70,27 +77,30 @@ public class MedicineService {
     public void addMedicine(
             Medicine medicine) {
 
-        try (BufferedWriter writer =
-                     new BufferedWriter(
-                             new FileWriter(
-                                     filePath,
-                                     true
-                             )
-                     )) {
+        synchronized (fileLock) { // Lock the file while adding a medicine.
 
-            writer.write(
-                    medicine.getName()
-                            + ","
-                            + medicine.getPrice()
-                            + ","
-                            + medicine.getQuantity()
-            );
+            try (BufferedWriter writer =
+                         new BufferedWriter(
+                                 new FileWriter(
+                                         filePath,
+                                         true
+                                 )
+                         )) {
 
-            writer.newLine();
+                writer.write(
+                        medicine.getName()
+                                + ","
+                                + medicine.getPrice()
+                                + ","
+                                + medicine.getQuantity()
+                );
 
-        } catch (IOException e) {
+                writer.newLine();
 
-            e.printStackTrace();
+            } catch (IOException e) {
+
+                e.printStackTrace();
+            }
         }
     }
 
@@ -102,29 +112,32 @@ public class MedicineService {
             Medicine oldMedicine,
             Medicine updatedMedicine) {
 
-        List<Medicine> medicines =
-                loadMedicines();
+        synchronized (fileLock) { // Lock the complete read-update-save operation.
 
-        for (int i = 0;
-             i < medicines.size();
-             i++) {
+            List<Medicine> medicines =
+                    loadMedicines();
 
-            Medicine medicine =
-                    medicines.get(i);
+            for (int i = 0;
+                 i < medicines.size();
+                 i++) {
 
-            if (medicine.getName()
-                    .equals(oldMedicine.getName())) {
+                Medicine medicine =
+                        medicines.get(i);
 
-                medicines.set(
-                        i,
-                        updatedMedicine
-                );
+                if (medicine.getName()
+                        .equals(oldMedicine.getName())) {
 
-                break;
+                    medicines.set(
+                            i,
+                            updatedMedicine
+                    );
+
+                    break;
+                }
             }
-        }
 
-        saveMedicines(medicines);
+            saveMedicines(medicines);
+        }
     }
 
     // =========================================================
@@ -158,11 +171,18 @@ public class MedicineService {
             e.printStackTrace();
         }
     }
-    public void deleteMedicine(Medicine medicine){
-        List<Medicine> medicines = loadMedicines();
-        medicines.removeIf(
-                item -> item.getName().equals(medicine.getName())
-        );
-        saveMedicines(medicines);
+
+    public void deleteMedicine(Medicine medicine) {
+
+        synchronized (fileLock) { // Lock the complete read-delete-save operation.
+
+            List<Medicine> medicines = loadMedicines();
+
+            medicines.removeIf(
+                    item -> item.getName().equals(medicine.getName())
+            );
+
+            saveMedicines(medicines);
+        }
     }
 }

@@ -6,4 +6,4 @@ coldandfree,80.0,10
 mox,10.0,0
 xyz,200.0,0
 nono,50.0,100
-mora,99.0,50
+mora,200.0,50

@@ -22,8 +22,7 @@ public class MedicineService {
     public static Connection openConnection() throws SQLException {
         String url = "jdbc:mysql://localhost:3306/pharmacy_sys";
         String username = "root";
-        String password = "@Noah123789000"; //ur password in mysql or postgress etc
-
+        String password = System.getenv("PHARMACY_DB_PASSWORD");
         return DriverManager.getConnection(url, username, password);
     }
 

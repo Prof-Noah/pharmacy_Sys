@@ -13,7 +13,9 @@ import sample.view.AddMedicineView;
 import sample.view.EditMedicineView;
 import sample.view.MedicineView;
 import sample.view.ReportsView;
-
+import javafx.scene.control.Button;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 public class MedicineController {
 
     private final MedicineView view;
@@ -54,7 +56,7 @@ public class MedicineController {
 
         setupEditButton();
 
-        setupDeleteButton();
+        setupRemoveColumn();
 
         setupLogoutButton();
 
@@ -371,35 +373,48 @@ public class MedicineController {
                 });
     }
 
-    private void setupDeleteButton(){
-        view.getDeleteButton().setOnAction(event ->{
-            deleteSelectedMedicine();
-        } );
+    private void setupRemoveColumn() {
+        view.getActionColumn().setCellFactory(column -> {
+            return new TableCell<Medicine, Void>() {
+                private final Button removeButton =
+                        new Button("Remove");
+                {
+                    removeButton.setOnAction(event -> {
+                        Medicine medicine = getTableRow().getItem();
+                        if (medicine != null) {
+                            deleteSelectedMedicine(medicine);
+                        }
+                    });
+                }
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setGraphic(null);
+                    } else {
+                        setGraphic(removeButton);
+                    }
+                }
+            };
+        });
     }
-
-    public void deleteSelectedMedicine() {
-        Medicine seletedMedicine = view.getMedicineTable().getSelectionModel().getSelectedItem();
-        if (seletedMedicine == null) {
-            showAlert("No Medicine Selected", "Please select a medicine first");
-            return;
-        }
+    public void deleteSelectedMedicine(Medicine medicine) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Medicine");
-        alert.setHeaderText("Delete" + seletedMedicine.getName());
-        alert.setContentText("Are you sure you want to delete this medicine ?");
-
+        alert.setTitle("Remove Medicine");
+        alert.setHeaderText("Remove " + medicine.getName());
+        alert.setContentText("Are you sure you want to remove this medicine?");
         alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) ;
-            {
-                service.deleteMedicine(seletedMedicine);
-                allMedicines.remove(seletedMedicine);
-               // view.getMedicineTable().setItems(allMedicines);
+            if (response == ButtonType.OK) {
+                service.deleteMedicine(medicine);
+                allMedicines.remove(medicine);
                 view.getMedicineTable().refresh();
-                showAlert("Success", "Medicine deleted successfully.");
+                showAlert(
+                        "Success",
+                        "Medicine removed successfully."
+                );
             }
         });
     }
-
     private void setupLogoutButton() {
 
         view.getLogoutButton()

@@ -32,12 +32,10 @@ public class MedicineView {
     private TextField searchField;
 
     private TableView<Medicine> medicineTable;
+    private TableColumn<Medicine,Void> actionColumn;
     private Button addButton;
 
     private Button editButton;
-
-
-    private Button deleteButton;
 
     private Button logoutButton;
 
@@ -382,13 +380,9 @@ public class MedicineView {
                 Pos.CENTER_LEFT
         );
 
-        deleteButton = new Button("Delete");
-        deleteButton.setPrefHeight(45);
-
         searchBox.getChildren().addAll(
                 searchField,
-                searchButton,
-                deleteButton
+                searchButton
         );
 
         // TextField takes remaining width
@@ -524,6 +518,7 @@ public class MedicineView {
 
         statusColumn.setCellFactory(
                 column ->
+
                         new TableCell<Medicine, String>() {
 
                             @Override
@@ -574,6 +569,11 @@ public class MedicineView {
                         }
         );
 
+        //------------------------------------------------------
+        //Action Columns
+        //------------------------------------------------------
+        actionColumn =
+                new TableColumn<>("Action");
         // -----------------------------------------------------
         // Add Columns
         // -----------------------------------------------------
@@ -586,7 +586,9 @@ public class MedicineView {
 
                 quantityColumn,
 
-                statusColumn
+                statusColumn,
+
+                actionColumn
         );
 
         // -----------------------------------------------------
@@ -600,6 +602,8 @@ public class MedicineView {
         quantityColumn.setPrefWidth(150);
 
         statusColumn.setPrefWidth(180);
+
+        actionColumn.setPrefWidth(110);
 
         // -----------------------------------------------------
         // Table Resize Policy
@@ -639,6 +643,11 @@ public class MedicineView {
         return medicineTable;
     }
 
+    //Get Action Column
+    public TableColumn<Medicine,Void>getActionColumn(){
+
+        return actionColumn;
+    }
     // =========================================================
     // GET EDIT BUTTON
     // =========================================================
@@ -648,9 +657,6 @@ public class MedicineView {
         return editButton;
     }
 
-    public Button getDeleteButton(){
-        return deleteButton;
-    }
     // =========================================================
     // GET EDIT BUTTON
     // =========================================================
